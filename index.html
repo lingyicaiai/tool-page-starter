@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool Page Starter</title>
+  <style>
+    :root{--bg:#0b1020;--card:#121a33;--text:#e9eefc;--muted:#9fb0d9;--accent:#6ea8fe;--ok:#49d17d}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(140deg,#0b1020,#121a33);color:var(--text)}
+    .wrap{max-width:980px;margin:32px auto;padding:20px}
+    h1{font-size:28px;margin:0 0 8px} .sub{color:var(--muted);margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:rgba(18,26,51,.85);border:1px solid #25335d;border-radius:12px;padding:16px}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,textarea{width:100%;background:#0e1630;border:1px solid #2b3b6e;color:var(--text);border-radius:8px;padding:10px}
+    textarea{min-height:96px;resize:vertical}
+    button{margin-top:12px;background:var(--accent);color:#081026;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+    .ok{color:var(--ok);font-size:12px}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0a1229;padding:12px;border-radius:8px;border:1px solid #22325f;max-height:420px;overflow:auto}
+    .actions{display:flex;gap:10px;align-items:center}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Tool Page Starter</h1>
+    <div class="sub">Generate a clean, SEO-friendly landing page HTML for your next micro tool (no login, no API).</div>
+    <div class="grid">
+      <div class="card">
+        <label>Tool name</label><input id="name" placeholder="e.g. PDF Watermark Remover" />
+        <label>One-line promise</label><input id="promise" placeholder="Remove watermarks from PDFs in seconds" />
+        <label>Target users</label><input id="audience" placeholder="Students, marketers, freelancers" />
+        <label>Top 3 features (one per line)</label><textarea id="features">No signup required
+Fast browser-side processing
+Export clean output</textarea>
+        <label>FAQ (Q: ... A: ...)</label><textarea id="faq">Q: Is this free?
+A: Yes, completely free.
+
+Q: Do files leave my browser?
+A: No. Processing runs locally.</textarea>
+        <div class="actions">
+          <button onclick="generate()">Generate HTML</button>
+          <span id="status" class="ok"></span>
+        </div>
+      </div>
+      <div class="card">
+        <label>Generated page HTML</label>
+        <pre id="out"></pre>
+        <button onclick="copyOut()">Copy HTML</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function generate(){
+  const name=esc(document.getElementById('name').value.trim()||'Your Tool Name');
+  const promise=esc(document.getElementById('promise').value.trim()||'Describe your tool value in one line');
+  const audience=esc(document.getElementById('audience').value.trim()||'Indie makers and creators');
+  const features=(document.getElementById('features').value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(esc);
+  const faq=(document.getElementById('faq').value||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const faqHtml=faq.map(b=>{const q=(b.match(/^Q:\s*(.*)/mi)||[])[1]||'Question';const a=(b.match(/A:\s*([\s\S]*)/mi)||[])[1]||'Answer';return `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`}).join('\n');
+  const featureLis=features.map(f=>`<li>${f}</li>`).join('\n');
+  const html=`<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${name} - Free Online Tool</title>
+<meta name="description" content="${promise}">
+<style>
+body{font-family:Arial,sans-serif;max-width:860px;margin:40px auto;padding:0 16px;color:#111;line-height:1.6}
+.hero{padding:24px;border:1px solid #ddd;border-radius:10px}.cta{display:inline-block;margin-top:10px;padding:10px 14px;background:#111;color:#fff;border-radius:8px;text-decoration:none}
+section{margin-top:28px} details{margin:10px 0;padding:10px;border:1px solid #e5e5e5;border-radius:8px}
+</style></head><body>
+<header class="hero"><h1>${name}</h1><p>${promise}</p><p><strong>For:</strong> ${audience}</p><a class="cta" href="#">Try now</a></header>
+<section><h2>Features</h2><ul>${featureLis}</ul></section>
+<section><h2>FAQ</h2>${faqHtml}</section>
+<section><h2>About</h2><p>${name} is a lightweight micro-tool designed for speed and zero-friction use.</p></section>
+</body></html>`;
+  document.getElementById('out').textContent=html;
+  document.getElementById('status').textContent='Generated.';
+}
+function copyOut(){
+  const t=document.getElementById('out').textContent;if(!t)return;
+  navigator.clipboard.writeText(t).then(()=>document.getElementById('status').textContent='Copied to clipboard.');
+}
+generate();
+</script>
+</body></html>
